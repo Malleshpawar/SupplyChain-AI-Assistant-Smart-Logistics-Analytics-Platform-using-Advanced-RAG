@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+
 
 import Navbar from "./Navbar";
+import api from "../api";
 
 function Fleet() {
 
@@ -9,7 +10,7 @@ function Fleet() {
 
   useEffect(() => {
 
-    axios.get("http://127.0.0.1:8000/fleet/live")
+    api.get("http://127.0.0.1:8000/fleet/live")
       .then((response) => {
         setFleet(response.data);
       });

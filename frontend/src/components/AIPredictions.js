@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import Navbar from "./Navbar";
 
 import {
@@ -12,6 +12,7 @@ import {
   ResponsiveContainer
 } from "recharts";
 
+
 function AIPredictions() {
 
   const [riskScore, setRiskScore] = useState(0);
@@ -20,19 +21,19 @@ function AIPredictions() {
 
   useEffect(() => {
 
-    axios
+    api
       .get("http://127.0.0.1:8000/ai/risk-score")
       .then((response) => {
         setRiskScore(response.data.risk_score);
       });
 
-    axios
+    api
       .get("http://127.0.0.1:8000/ai/demand-forecast")
       .then((response) => {
         setForecast(response.data);
       });
 
-    axios
+    api
       .get("http://127.0.0.1:8000/ai/warehouse-risk")
       .then((response) => {
         setWarehouseRisk(response.data);

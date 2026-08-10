@@ -1,8 +1,21 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import mysql.connector
+from routes.auth import router as auth_router
+from fastapi import Depends
+from auth.oauth2 import get_current_user
+
+from pydantic import BaseModel
+from ai.chat_engine import ask_ai
+
+from routes.auth import router as auth_router
 
 app = FastAPI()
+
+class AIRequest(BaseModel):
+    question: str
+
+app.include_router(auth_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -21,7 +34,7 @@ def get_connection():
     return mysql.connector.connect(
         host="localhost",
         user="root",
-        password="4847",
+        password="mypassword",
         database="supplychainx"
     )
 
@@ -40,7 +53,9 @@ def home():
 # ==========================
 
 @app.get("/orders")
-def get_orders():
+def get_orders(
+    current_user=Depends(get_current_user)
+):
 
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -59,7 +74,9 @@ def get_orders():
 # ==========================
 
 @app.get("/alerts")
-def get_alerts():
+def get_alerts(
+    current_user=Depends(get_current_user)
+):
 
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -78,7 +95,9 @@ def get_alerts():
 # ==========================
 
 @app.get("/fleet/live")
-def fleet_live():
+def fleet_live(
+    current_user=Depends(get_current_user)
+):
 
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -97,8 +116,9 @@ def fleet_live():
 # ==========================
 
 @app.get("/suppliers")
-def get_suppliers():
-
+def get_suppliers(
+    current_user=Depends(get_current_user)
+):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
 
@@ -116,7 +136,9 @@ def get_suppliers():
 # ==========================
 
 @app.get("/warehouse")
-def get_warehouse():
+def get_warehouse(
+    current_user=Depends(get_current_user)
+):
 
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -135,7 +157,9 @@ def get_warehouse():
 # ==========================
 
 @app.get("/deliveries")
-def get_deliveries():
+def get_deliveries(
+    current_user=Depends(get_current_user)
+):
 
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -154,7 +178,9 @@ def get_deliveries():
 # ==========================
 
 @app.get("/analytics/orders-by-region")
-def orders_by_region():
+def orders_by_region(
+    current_user=Depends(get_current_user)
+):
 
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -179,7 +205,9 @@ def orders_by_region():
 # ==========================
 
 @app.get("/dashboard-summary")
-def dashboard_summary():
+def dashboard_summary(
+    current_user=Depends(get_current_user)
+):
 
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -211,7 +239,9 @@ def dashboard_summary():
 # ==========================
 
 @app.get("/analytics/delivery-success")
-def delivery_success():
+def delivery_success(
+    current_user=Depends(get_current_user)
+):
 
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -237,8 +267,9 @@ def delivery_success():
 # ==========================
 
 @app.get("/analytics/revenue")
-def revenue():
-
+def revenue(
+    current_user=Depends(get_current_user)
+):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
 
@@ -260,7 +291,9 @@ def revenue():
 # ==========================
 
 @app.get("/analytics/active-shipments")
-def active_shipments():
+def active_shipments(
+    current_user=Depends(get_current_user)
+):
 
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -283,7 +316,9 @@ def active_shipments():
 # ==========================
 
 @app.get("/analytics/total-inventory")
-def total_inventory():
+def total_inventory(
+    current_user=Depends(get_current_user)
+):
 
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -293,12 +328,20 @@ def total_inventory():
         FROM inventory
     """)
 
+    result = cursor.fetchone()
+
+    conn.close()
+
+    return result
+
     # ---------------------------
 # AI RISK SCORE
 # ---------------------------
 
 @app.get("/ai/risk-score")
-def risk_score():
+def risk_score(
+    current_user=Depends(get_current_user)
+):
 
     return {
         "risk_score": 72
@@ -310,7 +353,9 @@ def risk_score():
 # ---------------------------
 
 @app.get("/ai/demand-forecast")
-def demand_forecast():
+def demand_forecast(
+    current_user=Depends(get_current_user)
+):
 
     return [
         {"month": "Jun", "forecast": 1200},
@@ -326,7 +371,9 @@ def demand_forecast():
 # ---------------------------
 
 @app.get("/ai/warehouse-risk")
-def warehouse_risk():
+def warehouse_risk(
+    current_user=Depends(get_current_user)
+):
 
     return [
         {
@@ -343,8 +390,43 @@ def warehouse_risk():
         }
     ]
 
-    result = cursor.fetchone()
+# ==========================
+# ORDER STATUS
+# ==========================
+
+@app.get("/analytics/order-status")
+def order_status(
+    current_user=Depends(get_current_user)
+):
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT
+            Delivery_Status AS name,
+            COUNT(*) AS value
+        FROM delivery
+        GROUP BY Delivery_Status
+    """)
+
+    data = cursor.fetchall()
 
     conn.close()
 
-    return result
+    return data
+
+   # ==========================
+# AI COPILOT API
+# ==========================
+
+@app.post("/ask")
+def ask_question(request: AIRequest):
+
+    answer = ask_ai(request.question)
+
+    return {
+        "question": request.question,
+        "answer": answer
+    }
+

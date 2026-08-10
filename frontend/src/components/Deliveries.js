@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import Navbar from "./Navbar";
 
 function Deliveries() {
@@ -8,7 +8,7 @@ function Deliveries() {
 
   useEffect(() => {
 
-    axios
+    api
       .get("http://127.0.0.1:8000/deliveries")
       .then((response) => {
         setDeliveries(response.data);

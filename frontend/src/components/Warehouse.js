@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import Navbar from "./Navbar";
 
 function Warehouse() {
@@ -8,7 +8,7 @@ function Warehouse() {
 
   useEffect(() => {
 
-    axios
+    api
       .get("http://127.0.0.1:8000/warehouse")
       .then((response) => {
         setWarehouse(response.data);

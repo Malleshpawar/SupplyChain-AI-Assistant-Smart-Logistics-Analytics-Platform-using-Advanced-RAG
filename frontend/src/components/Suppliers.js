@@ -1,7 +1,8 @@
 import Navbar from "./Navbar";
 import "../App.css";
 import { useEffect, useState } from "react";
-import axios from "axios";
+
+import api from "../api";
 
 function Suppliers() {
 
@@ -9,7 +10,7 @@ function Suppliers() {
 
   useEffect(() => {
 
-    axios.get("http://127.0.0.1:8000/suppliers")
+    api.get("http://127.0.0.1:8000/suppliers")
       .then((response) => {
         setSuppliers(response.data);
       })

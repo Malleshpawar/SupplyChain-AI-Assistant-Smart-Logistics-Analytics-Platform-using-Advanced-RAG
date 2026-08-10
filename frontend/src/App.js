@@ -1,51 +1,116 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+import Login from "./pages/Login";
+import AIChat from "./components/AIChat";
+
+import ProtectedRoute from "./ProtectedRoute";
 import Dashboard from "./components/Dashboard";
 import Analytics from "./components/Analytics";
 import Fleet from "./components/Fleet";
 import Inventory from "./components/Inventory";
 import Alerts from "./components/Alerts";
 import Suppliers from "./components/Suppliers";
-import AIPredictions from "./components/AIPredictions";
-
 import Warehouse from "./components/Warehouse";
 import Deliveries from "./components/Deliveries";
+import AIPredictions from "./components/AIPredictions";
 
 function App() {
+
   return (
+
     <BrowserRouter>
+
       <Routes>
 
-        <Route path="/" element={<Dashboard />} />
-
-        <Route path="/analytics" element={<Analytics />} />
-
-        <Route path="/fleet" element={<Fleet />} />
-
-        <Route path="/inventory" element={<Inventory />} />
-
-        <Route path="/alerts" element={<Alerts />} />
-
-        <Route path="/suppliers" element={<Suppliers />} />
+        {/* Login */}
 
         <Route
-          path="/ai-predictions"
-          element={<AIPredictions />}
+          path="/"
+          element={<Login />}
+        />
+
+        {/* Dashboard */}
+
+        <Route
+        path="/dashboard"
+        element={
+        <ProtectedRoute>
+          <Dashboard />
+          </ProtectedRoute>
+        }
+        />
+
+        <Route
+        path="/chat"
+        element={
+        <ProtectedRoute>
+          <AIChat />
+          </ProtectedRoute>
+        }
+        />
+
+        <Route
+          path="/analytics"
+          element={<ProtectedRoute>
+            <Analytics/>
+            </ProtectedRoute>}
+        />
+
+        <Route
+          path="/fleet"
+          element={<ProtectedRoute>
+            <Fleet/>
+            </ProtectedRoute>}
+        />
+
+        <Route
+          path="/inventory"
+          element={<ProtectedRoute>
+            <Inventory/>
+            </ProtectedRoute>}
+        />
+
+        <Route
+          path="/alerts"
+          element={<ProtectedRoute>
+            <Alerts/>
+            </ProtectedRoute>}
+        />
+
+        <Route
+          path="/suppliers"
+          element={<ProtectedRoute>
+            <Suppliers/>
+            </ProtectedRoute>}
         />
 
         <Route
           path="/warehouse"
-          element={<Warehouse />}
+          element={<ProtectedRoute>
+            <Warehouse/>
+            </ProtectedRoute>}
         />
 
         <Route
           path="/deliveries"
-          element={<Deliveries />}
+          element={<ProtectedRoute>
+            <Deliveries/>
+            </ProtectedRoute>}
+        />
+
+        <Route
+          path="/ai-predictions"
+          element={<ProtectedRoute>
+            <AIPredictions/>
+            </ProtectedRoute>}
         />
 
       </Routes>
+
     </BrowserRouter>
+
   );
+
 }
 
 export default App;

@@ -1,5 +1,11 @@
-from sqlalchemy import create_engine
+import mysql.connector
 
-DATABASE_URL = "mysql+pymysql://root:4847@localhost/supplychainx"
 
-engine = create_engine(DATABASE_URL)
+def get_connection():
+
+    return mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="112325",
+        database="databasename"
+    )

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 
 import Navbar from "./Navbar";
 
@@ -32,35 +32,39 @@ function Analytics() {
 
   useEffect(() => {
 
-  axios
+  api
     .get("http://127.0.0.1:8000/analytics/orders-by-region")
     .then((response) => {
       setAnalytics(response.data);
     });
 
-  axios
+  api
     .get("http://127.0.0.1:8000/analytics/revenue")
     .then((response) => {
       setRevenue(response.data.revenue);
     });
 
-  axios
+  api
     .get("http://127.0.0.1:8000/analytics/delivery-success")
     .then((response) => {
       setDeliverySuccess(response.data.success_rate);
     });
 
-  axios
+  api
     .get("http://127.0.0.1:8000/analytics/active-shipments")
     .then((response) => {
       setActiveShipments(response.data.active_shipments);
     });
 
-  axios
-    .get("http://127.0.0.1:8000/analytics/total-inventory")
-    .then((response) => {
-      setTotalInventory(response.data.total_inventory);
-    });
+  api
+  .get("http://127.0.0.1:8000/analytics/total-inventory")
+  .then((response) => {
+    setTotalInventory(response.data?.total_inventory ?? 0);
+  })
+  .catch((err) => {
+    console.error(err);
+    setTotalInventory(0);
+  });
 
 }, []);
 

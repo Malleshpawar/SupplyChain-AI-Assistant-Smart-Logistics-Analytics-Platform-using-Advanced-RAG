@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import Navbar from "./Navbar";
 
 import {
@@ -26,293 +26,438 @@ function Dashboard() {
   const [analytics, setAnalytics] = useState([]);
   const [summary, setSummary] = useState({});
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [orderStatus, setOrderStatus] = useState([]);
+
   useEffect(() => {
-    
-    axios.get("http://127.0.0.1:8000/dashboard-summary")
-.then((response) => {
-    setSummary(response.data);
-});
 
-    axios.get("http://127.0.0.1:8000/orders")
-      .then((response) => {
-        setOrders(response.data);
-      });
+    const loadDashboard = async () => {
 
-    axios.get("http://127.0.0.1:8000/alerts")
-      .then((response) => {
-        setAlerts(response.data);
-      });
+      try {
 
-    axios.get("http://127.0.0.1:8000/fleet/live")
-      .then((response) => {
-        setFleet(response.data);
-      });
+        const [
+          summaryRes,
+          ordersRes,
+          alertsRes,
+          fleetRes,
+          analyticsRes,
+          orderStatusRes
+        ] = await Promise.all([
 
-    axios.get("http://127.0.0.1:8000/analytics/orders-by-region")
-      .then((response) => {
-        setAnalytics(response.data);
-      });
+          api.get("http://127.0.0.1:8000/dashboard-summary"),
+
+          api.get("http://127.0.0.1:8000/orders"),
+
+          api.get("http://127.0.0.1:8000/alerts"),
+
+          api.get("http://127.0.0.1:8000/fleet/live"),
+
+          api.get("http://127.0.0.1:8000/analytics/orders-by-region"),
+          
+          api.get("http://127.0.0.1:8000/analytics/order-status")
+
+        ]);
+
+        setSummary(summaryRes.data);
+        setOrders(ordersRes.data);
+        setAlerts(alertsRes.data);
+        setFleet(fleetRes.data);
+        setAnalytics(analyticsRes.data);
+        setOrderStatus(orderStatusRes.data);
+
+      }
+
+      catch (err) {
+
+        console.log(err);
+
+        setError("Unable to connect to backend.");
+
+      }
+
+      finally {
+
+        setLoading(false);
+
+      }
+
+    };
+
+    loadDashboard();
 
   }, []);
 
+  if (loading) {
+
+    return (
+      <div
+        style={{
+          fontSize: "30px",
+          textAlign: "center",
+          marginTop: "150px"
+        }}
+      >
+        Loading Dashboard...
+      </div>
+    );
+
+  }
+
+  if (error) {
+
+    return (
+      <div
+        style={{
+          color: "red",
+          fontSize: "25px",
+          textAlign: "center",
+          marginTop: "150px"
+        }}
+      >
+        {error}
+      </div>
+    );
+
+  }
+
   return (
-  <div className="dashboard-layout">
 
-    <Navbar />
+    <div className="dashboard-layout">
 
-    <div className="main-content">
+      <Navbar />
 
-      <h1
-        style={{
-          fontSize: "42px",
-          color: "#111827"
-        }}
-      >
-        SupplyChainX Dashboard
-      </h1>
+      <div className="main-content">
 
-      <p
-        style={{
-          color: "#6b7280",
-          marginBottom: "40px"
-        }}
-      >
-        Global Supply Chain Command Center
-      </p>
+        <h1
+          style={{
+            fontSize: "42px",
+            color: "#111827"
+          }}
+        >
+          SupplyChainX Dashboard
+        </h1>
 
-      {/* KPI CARDS */}
+        <p
+          style={{
+            color: "#6b7280",
+            marginBottom: "40px"
+          }}
+        >
+          Global Supply Chain Command Center
+        </p>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-          gap: "20px",
-          marginBottom: "40px"
-        }}
-      >
+        {/* KPI Cards */}
 
         <div
           style={{
-            background: "linear-gradient(135deg,#2563eb,#1d4ed8)",
-            color: "white",
-            padding: "30px",
-            borderRadius: "20px",
-            boxShadow: "0 8px 20px rgba(0,0,0,0.15)"
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))",
+            gap: "20px",
+            marginBottom: "40px"
           }}
         >
-          <h2>Total Orders</h2>
-          <h1 style={{ fontSize: "50px" }}>
-            {summary.total_orders}
-          </h1>
-        </div>
 
-        <div
-          style={{
-            background: "linear-gradient(135deg,#dc2626,#991b1b)",
-            color: "white",
-            padding: "30px",
-            borderRadius: "20px",
-            boxShadow: "0 8px 20px rgba(0,0,0,0.15)"
-          }}
-        >
-          <h2>Inventory Alerts</h2>
-          <h1 style={{ fontSize: "50px" }}>
-            {summary.total_alerts}
-          </h1>
-        </div>
+          <div
+            style={{
+              background: "linear-gradient(135deg,#2563eb,#1d4ed8)",
+              color: "white",
+              padding: "30px",
+              borderRadius: "20px"
+            }}
+          >
+            <h2>Total Orders</h2>
 
-        <div
-          style={{
-            background: "linear-gradient(135deg,#16a34a,#166534)",
-            color: "white",
-            padding: "30px",
-            borderRadius: "20px",
-            boxShadow: "0 8px 20px rgba(0,0,0,0.15)"
-          }}
-        >
-          <h2>Fleet Vehicles</h2>
-          <h1 style={{ fontSize: "50px" }}>
-            {summary.total_fleet}
-          </h1>
-        </div>
+            <h1 style={{ fontSize: "50px" }}>
+              {summary?.total_orders ?? 0}
+            </h1>
 
-      </div>
+          </div>
 
-      {/* CHARTS */}
+          <div
+            style={{
+              background: "linear-gradient(135deg,#dc2626,#991b1b)",
+              color: "white",
+              padding: "30px",
+              borderRadius: "20px"
+            }}
+          >
+            <h2>Inventory Alerts</h2>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "2fr 1fr",
-          gap: "25px",
-          marginBottom: "40px"
-        }}
-      >
+            <h1 style={{ fontSize: "50px" }}>
+              {summary?.total_alerts ?? 0}
+            </h1>
 
-        <div
-          style={{
-            background: "white",
-            padding: "25px",
-            borderRadius: "20px",
-            boxShadow: "0 8px 20px rgba(0,0,0,0.08)"
-          }}
-        >
-          <h2 style={{ marginBottom: "20px" }}>
-            Orders by Region
-          </h2>
+          </div>
 
-          <ResponsiveContainer width="100%" height={350}>
-            <BarChart data={analytics}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="Region" />
-              <YAxis />
-              <Tooltip />
-              <Bar
-                dataKey="total_orders"
-                fill="#2563eb"
-                radius={[10,10,0,0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
+          <div
+            style={{
+              background: "linear-gradient(135deg,#16a34a,#166534)",
+              color: "white",
+              padding: "30px",
+              borderRadius: "20px"
+            }}
+          >
+            <h2>Fleet Vehicles</h2>
+
+            <h1 style={{ fontSize: "50px" }}>
+              {summary?.total_fleet ?? 0}
+            </h1>
+
+          </div>
+
+          <div
+            style={{
+              background: "linear-gradient(135deg,#9333ea,#6d28d9)",
+              color: "white",
+              padding: "30px",
+              borderRadius: "20px"
+            }}
+          >
+            <h2>Suppliers</h2>
+
+            <h1 style={{ fontSize: "50px" }}>
+              {summary?.total_suppliers ?? 0}
+            </h1>
+
+          </div>
 
         </div>
 
+        {/* Charts */}
+
         <div
           style={{
-            background: "white",
-            padding: "25px",
-            borderRadius: "20px",
-            boxShadow: "0 8px 20px rgba(0,0,0,0.08)"
+            display: "grid",
+            gridTemplateColumns: "2fr 1fr",
+            gap: "25px",
+            marginBottom: "40px"
           }}
         >
-          <h2 style={{ marginBottom: "20px" }}>
-            Order Status
-          </h2>
 
-          <ResponsiveContainer width="100%" height={350}>
-            <PieChart>
+          <div
+            style={{
+              background: "white",
+              padding: "25px",
+              borderRadius: "20px"
+            }}
+          >
 
-              <Pie
-                data={[
-                  { name: "Completed", value: 65 },
-                  { name: "Pending", value: 20 },
-                  { name: "Cancelled", value: 15 }
-                ]}
-                cx="50%"
-                cy="50%"
-                outerRadius={110}
+            <h2 style={{ marginBottom: "20px" }}>
+              Orders by Region
+            </h2>
+
+            <ResponsiveContainer width="100%" height={350}>
+
+              <BarChart data={analytics}>
+
+                <CartesianGrid strokeDasharray="3 3" />
+
+                <XAxis dataKey="Region" />
+
+                <YAxis />
+
+                <Tooltip />
+
+                <Bar
+                  dataKey="total_orders"
+                  fill="#2563eb"
+                  radius={[10, 10, 0, 0]}
+                />
+
+              </BarChart>
+
+            </ResponsiveContainer>
+
+          </div>
+
+          <div
+            style={{
+              background: "white",
+              padding: "25px",
+              borderRadius: "20px"
+            }}
+          >
+
+            <h2 style={{ marginBottom: "20px" }}>
+              Order Status
+            </h2>
+
+            <ResponsiveContainer width="100%" height={350}>
+
+              <PieChart>
+
+                <Pie
+                data={orderStatus}
                 dataKey="value"
+                nameKey="name"
+                outerRadius={110}
                 label
-              >
-                <Cell fill="#16a34a" />
-                <Cell fill="#f59e0b" />
-                <Cell fill="#dc2626" />
-              </Pie>
+                >
+                  {orderStatus.map((entry, index) => {
+                    const colors = [
+                      "#dc2626",
+                      "#f59e0b",
+                      "#16a34a",
+                      "#2563eb",
+                      "#9333ea"
+                    ];
+                    return (
+                    <Cell
+                    key={index}
+                    fill={colors[index % colors.length]}
+                    />
+                  );
+                  })}
+                  </Pie>
 
-              <Tooltip />
-              <Legend />
+                <Tooltip />
 
-            </PieChart>
-          </ResponsiveContainer>
+                <Legend />
+
+              </PieChart>
+
+            </ResponsiveContainer>
+
+          </div>
 
         </div>
 
-      </div>
-
-      {/* TABLES */}
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: "25px"
-        }}
-      >
+        {/* Tables */}
 
         <div
           style={{
-            background: "white",
-            padding: "25px",
-            borderRadius: "20px",
-            boxShadow: "0 8px 20px rgba(0,0,0,0.08)"
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: "25px"
           }}
         >
-          <h2 style={{ marginBottom: "20px" }}>
-            Inventory Alerts
-          </h2>
 
-          <table>
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Level</th>
-                <th>Status</th>
-              </tr>
-            </thead>
+          <div
+            style={{
+              background: "white",
+              padding: "25px",
+              borderRadius: "20px"
+            }}
+          >
 
-            <tbody>
-              {alerts.map((item, index) => (
-                <tr key={index}>
-                  <td>{item.product_id}</td>
-                  <td>{item.inventory_level}</td>
-                  <td style={{ color: "red", fontWeight: "bold" }}>
-                    LOW
-                  </td>
+            <h2 style={{ marginBottom: "20px" }}>
+              Inventory Alerts
+            </h2>
+
+            <table>
+
+              <thead>
+
+                <tr>
+
+                  <th>Product</th>
+
+                  <th>Level</th>
+
+                  <th>Status</th>
+
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
 
-        <div
-          style={{
-            background: "white",
-            padding: "25px",
-            borderRadius: "20px",
-            boxShadow: "0 8px 20px rgba(0,0,0,0.08)"
-          }}
-        >
-          <h2 style={{ marginBottom: "20px" }}>
-            Live Fleet Monitoring
-          </h2>
+              </thead>
 
-          <table>
-            <thead>
-              <tr>
-                <th>Vehicle</th>
-                <th>Status</th>
-                <th>Delay</th>
-              </tr>
-            </thead>
+              <tbody>
 
-            <tbody>
-              {fleet.slice(0, 5).map((item, index) => (
-                <tr key={index}>
-                  <td>{item.Vehicle_ID}</td>
-                  <td
-                    style={{
-                      color:
-                        item.Route_Status === "Delayed"
-                          ? "red"
-                          : "green",
-                      fontWeight: "bold"
-                    }}
-                  >
-                    {item.Route_Status}
-                  </td>
-                  <td>{item.Delay_Minutes} mins</td>
+                {alerts.map((item, index) => (
+
+                  <tr key={index}>
+
+                    <td>{item.product_id}</td>
+
+                    <td>{item.inventory_level}</td>
+
+                    <td
+                      style={{
+                        color: "red",
+                        fontWeight: "bold"
+                      }}
+                    >
+                      LOW
+                    </td>
+
+                  </tr>
+
+                ))}
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <div
+            style={{
+              background: "white",
+              padding: "25px",
+              borderRadius: "20px"
+            }}
+          >
+
+            <h2 style={{ marginBottom: "20px" }}>
+              Live Fleet Monitoring
+            </h2>
+
+            <table>
+
+              <thead>
+
+                <tr>
+
+                  <th>Vehicle</th>
+
+                  <th>Status</th>
+
+                  <th>Delay</th>
+
                 </tr>
-              ))}
-            </tbody>
-          </table>
+
+              </thead>
+
+              <tbody>
+
+                {fleet.slice(0, 5).map((item, index) => (
+
+                  <tr key={index}>
+
+                    <td>{item.Vehicle_ID}</td>
+
+                    <td
+                      style={{
+                        color:
+                          item.Route_Status === "Delayed"
+                            ? "red"
+                            : "green",
+                        fontWeight: "bold"
+                      }}
+                    >
+                      {item.Route_Status}
+                    </td>
+
+                    <td>{item.Delay_Minutes} mins</td>
+
+                  </tr>
+
+                ))}
+
+              </tbody>
+
+            </table>
+
+          </div>
+
         </div>
 
       </div>
 
     </div>
 
-  </div>
-);
+  );
+
 }
 
 export default Dashboard;

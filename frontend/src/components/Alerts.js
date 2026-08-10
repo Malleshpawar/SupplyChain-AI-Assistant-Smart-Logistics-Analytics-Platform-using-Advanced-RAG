@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import Navbar from "./Navbar";
 
 import "../App.css";
@@ -10,7 +10,7 @@ function Alerts() {
 
   useEffect(() => {
 
-    axios.get("http://127.0.0.1:8000/alerts")
+    api.get("http://127.0.0.1:8000/alerts")
       .then((response) => {
         setAlerts(response.data);
       });
