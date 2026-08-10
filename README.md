@@ -1,70 +1,98 @@
-# Getting Started with Create React App
+# SupplyChain AI Assistant: Smart Logistics Analytics Platform using Advanced RAG
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Overview
 
-## Available Scripts
+SupplyChain AI Assistant is an AI-powered logistics analytics platform that allows users to interact with supply chain data using natural language.
 
-In the project directory, you can run:
+The system uses Retrieval-Augmented Generation (RAG) to retrieve relevant information from logistics data and generate context-aware responses using a Large Language Model (LLM).
 
-### `npm start`
+The platform helps analyze inventory, deliveries, supplier performance, fleet operations, warehouse activities, and logistics trends through an intelligent conversational interface.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Features
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- AI-powered Supply Chain Assistant
+- Retrieval-Augmented Generation (RAG)
+- Natural Language Query Interface
+- Semantic Search using Vector Embeddings
+- Inventory Analytics
+- Fleet Monitoring
+- Supplier Performance Analysis
+- Warehouse Insights
+- Delivery Tracking
+- Context-Aware AI Responses
+- User Authentication
 
-### `npm test`
+## Technology Stack
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Frontend
 
-### `npm run build`
+- React.js
+- HTML5
+- CSS3
+- JavaScript
+- Axios
+- React Router
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Backend
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- Python
+- FastAPI
+- Uvicorn
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### AI and Machine Learning
 
-### `npm run eject`
+- LangChain
+- Large Language Models (LLM)
+- Sentence Transformers
+- HuggingFace Embeddings
+- Retrieval-Augmented Generation (RAG)
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Vector Database
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- FAISS
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Database
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+- MySQL
+- SQLAlchemy
+- PyMySQL
 
-## Learn More
+### Data Processing
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+- Pandas
+- NumPy
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Streaming
 
-### Code Splitting
+- Apache Kafka
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## System Architecture
 
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```text
+User
+ |
+ v
+React Frontend
+ |
+ v
+FastAPI Backend
+ |
+ +----> MySQL Database
+ |
+ v
+RAG Pipeline
+ |
+ v
+Embedding Model
+ |
+ v
+FAISS Vector Database
+ |
+ v
+Relevant Context
+ |
+ v
+Large Language Model
+ |
+ v
+AI Response
